@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./App.css";
@@ -44,10 +43,7 @@ function App() {
     setCopied("");
 
     try {
-      const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
-
-            const prompt = `You are BriefReady, a project brief reviewer for freelancers.
+      const prompt = `You are BriefReady, a project brief reviewer for freelancers.
 The project type is: ${style}.
 
 Review the client request below. Do not invent anything.
@@ -93,19 +89,25 @@ Rules:
 - Every Confirmed and Unclear point must have an exact quote.
 - One point belongs to exactly one section. Never repeat the same point in two sections.
 - The Editable Brief and Checklist must reuse the Confirmed points. Never write "To be confirmed" for something that is in Confirmed.
+- Never assume a currency, country, or platform the client did not mention.
 - Never present a guess as a fact.
 - Keep names, dates, and numbers exactly as written.
 - Be concise.
 
 Client request:
-
 ${input}`;
 
-      const response = await model.generateContent(prompt);
-      setResult(response.response.text());
+      const response = await fetch("/api/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Request failed");
+      setResult(data.text);
     } catch (error) {
       console.error(error);
-      setResult("Something went wrong. Check the browser console and your API key.");
+      setResult("Something went wrong. Please try again.");
     }
 
     setLoading(false);
@@ -176,7 +178,7 @@ ${input}`;
       <h1>BriefReady</h1>
       <p>Paste a client request. See what is confirmed, unclear, and missing.</p>
 
-            <textarea
+      <textarea
         ref={inputRef}
         className="auto-box"
         value={input}
@@ -211,7 +213,7 @@ ${input}`;
 
           <div className="clarity-box">
             <strong>Clarity: {clarityScore}%</strong>
-                        <div className="clarity-bar">
+            <div className="clarity-bar">
               <div
                 className="clarity-fill"
                 style={{
