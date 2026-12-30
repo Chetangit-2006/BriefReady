@@ -5,7 +5,7 @@
 body {
   margin: 0;
   font-family: Inter, Arial, sans-serif;
-  background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 320px);
+  background: linear-gradient(180deg, #e0e7ff 0%, #eef2ff 260px, #f8fafc 520px);
   color: #172033;
 }
 
@@ -17,9 +17,12 @@ body {
 
 .app h1 {
   margin: 0 0 10px;
-  font-size: 52px;
-  letter-spacing: -1px;
-  color: #1e1b4b;
+  font-size: 56px;
+  letter-spacing: -1.5px;
+  background: linear-gradient(90deg, #312e81, #4f46e5, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .app p {
@@ -27,6 +30,7 @@ body {
   color: #5b6475;
   font-size: 19px;
   line-height: 1.5;
+  max-width: 620px;
 }
 
 textarea {
@@ -39,12 +43,23 @@ textarea {
   line-height: 1.6;
   resize: vertical;
   background: white;
-  box-shadow: 0 10px 30px rgba(30, 27, 75, 0.06);
+  box-shadow: 0 10px 30px rgba(30, 27, 75, 0.08);
+}
+
+textarea::placeholder {
+  color: #9aa3b5;
 }
 
 textarea:focus {
   outline: 2px solid #4f46e5;
   border-color: transparent;
+}
+
+.auto-box {
+  min-height: 120px;
+  max-height: 340px;
+  overflow-y: auto;
+  resize: none;
 }
 
 button {
@@ -56,12 +71,13 @@ button {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 button:hover:not(:disabled) {
   background: #4338ca;
   transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
 }
 
 button:disabled {
@@ -78,13 +94,14 @@ button:disabled {
 
 .main-actions button {
   flex: 1;
-  height: 50px;
+  height: 52px;
   padding: 0 22px;
   margin: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  font-size: 16px;
 }
 
 button.secondary-button {
@@ -95,6 +112,7 @@ button.secondary-button {
 
 button.secondary-button:hover:not(:disabled) {
   background: #eef2ff;
+  box-shadow: none;
 }
 
 .style-label {
@@ -103,20 +121,28 @@ button.secondary-button:hover:not(:disabled) {
   gap: 10px;
   margin-top: 16px;
   font-weight: 600;
+  color: #3730a3;
 }
 
 .style-label select {
-  padding: 9px 12px;
-  border: 1px solid #d1d5db;
+  padding: 10px 14px;
+  border: 1px solid #c7d2fe;
   border-radius: 10px;
   font-size: 15px;
+  font-weight: 600;
+  color: #172033;
   background: white;
   cursor: pointer;
 }
 
+.style-label select:focus {
+  outline: 2px solid #4f46e5;
+  border-color: transparent;
+}
+
 .result {
   margin-top: 36px;
-  padding: 28px;
+  padding: 30px;
   border: 1px solid #dde3ef;
   border-radius: 20px;
   background: white;
@@ -129,31 +155,57 @@ button.secondary-button:hover:not(:disabled) {
   margin: 0 0 16px;
   font-size: 28px;
   color: #1e1b4b;
+  letter-spacing: -0.5px;
 }
 
 .result h2:not(:first-child) {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid #eef2f7;
-  font-size: 21px;
+  margin-top: 30px;
+  padding: 10px 14px;
+  border-left: 4px solid #4f46e5;
+  border-radius: 0 10px 10px 0;
+  background: #eef2ff;
+  font-size: 20px;
 }
 
 .result ul,
 .result ol {
   padding-left: 22px;
+  margin: 10px 0;
 }
 
 .result li {
-  margin: 6px 0;
+  margin: 7px 0;
+}
+
+.result li input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-right: 8px;
+  accent-color: #4f46e5;
+  vertical-align: -3px;
 }
 
 .clarity-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 16px 18px;
+  padding: 18px;
   margin-bottom: 18px;
   font-size: 17px;
+}
+
+.clarity-bar {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.clarity-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
 }
 
 .clarity-counts {
@@ -203,6 +255,7 @@ button.copy-button {
 button.copy-button:hover:not(:disabled) {
   background: #e0e7ff;
   color: #3730a3;
+  box-shadow: none;
 }
 
 .edit-result {
@@ -218,7 +271,11 @@ button.copy-button:hover:not(:disabled) {
   }
 
   .app h1 {
-    font-size: 40px;
+    font-size: 42px;
+  }
+
+  .app p {
+    font-size: 17px;
   }
 
   .main-actions {
@@ -226,28 +283,15 @@ button.copy-button:hover:not(:disabled) {
     align-items: stretch;
   }
 
-  .result {
-    padding: 20px;
+  .main-actions button {
+    width: 100%;
   }
-}
 
-.auto-box {
-  min-height: 110px;
-  max-height: 340px;
-  overflow-y: auto;
-  resize: none;
-}
+  .result {
+    padding: 20px 16px;
+  }
 
-.clarity-bar {
-  height: 10px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-
-.clarity-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.5s ease;
+  .result-actions button {
+    flex: 1 1 45%;
+  }
 }
