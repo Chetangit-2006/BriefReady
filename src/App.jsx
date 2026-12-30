@@ -47,7 +47,7 @@ function App() {
       const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
       const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
-      const prompt = `You are BriefReady, a project brief reviewer for freelancers.
+            const prompt = `You are BriefReady, a project brief reviewer for freelancers.
 The project type is: ${style}.
 
 Review the client request below. Do not invent anything.
@@ -55,16 +55,19 @@ Review the client request below. Do not invent anything.
 Use exactly this format:
 
 ## Confirmed
-- Point clearly stated by the client. Evidence: "exact quote from the request"
+- Specific, actionable point clearly stated by the client. Evidence: "exact quote from the request"
+- A point is Confirmed only if a builder could act on it without asking anything.
 - If nothing is confirmed, write "- None"
 
 ## Unclear
 - Vague point that needs clarification. Evidence: "exact quote from the request"
-- Flag words like modern, simple, premium, fast, ASAP, quickly, soon, basic, advanced.
+- Flag words like modern, simple, premium, fast, ASAP, quickly, soon, basic, advanced, flexible, not too high, maybe.
+- Vague budget and vague timeline always go here, never in Confirmed.
 - If nothing is unclear, write "- None"
 
 ## Missing
 - Important decision not mentioned, such as pages/screens, features, content responsibility, deadline, budget, revisions, or definition of done.
+- Do not list something here if it is already in Confirmed or Unclear.
 - Only list items relevant to a ${style} project.
 
 ## Questions to Ask Client
@@ -75,24 +78,27 @@ Use exactly this format:
 
 ## Editable Brief
 - Project type: ${style}
-- Deliverables: only confirmed deliverables, otherwise "To be confirmed"
-- Features: only confirmed features, otherwise "To be confirmed"
+- Deliverables: copy every confirmed deliverable from the Confirmed section above. Write "To be confirmed" only if Confirmed has no deliverable.
+- Features: copy every confirmed feature or requirement from the Confirmed section above. Write "To be confirmed" only if Confirmed has no feature.
 - Content provided by: only if confirmed, otherwise "To be confirmed"
-- Deadline: only if confirmed, otherwise "To be confirmed"
-- Budget: only if confirmed, otherwise "To be confirmed"
+- Deadline: only if an exact date or duration is confirmed, otherwise "To be confirmed"
+- Budget: only if an exact amount or range is confirmed, otherwise "To be confirmed"
 - Definition of done: only if confirmed, otherwise "To be confirmed"
 
 ## Deliverables Checklist
-- [ ] Only confirmed deliverables
-- [ ] If none are confirmed, write "- [ ] To be confirmed with client"
+- [ ] One checkbox for each confirmed deliverable and feature from the Confirmed section above
+- [ ] Write "- [ ] To be confirmed with client" only if Confirmed is None
 
 Rules:
 - Every Confirmed and Unclear point must have an exact quote.
+- One point belongs to exactly one section. Never repeat the same point in two sections.
+- The Editable Brief and Checklist must reuse the Confirmed points. Never write "To be confirmed" for something that is in Confirmed.
 - Never present a guess as a fact.
 - Keep names, dates, and numbers exactly as written.
 - Be concise.
 
 Client request:
+
 ${input}`;
 
       const response = await model.generateContent(prompt);
